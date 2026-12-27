@@ -139,6 +139,8 @@ def describe(row, now):
 
 
 class Overlay:
+    COMPACT_HEIGHT = 44
+
     def __init__(self):
         self.root = r = tk.Tk()
         r.withdraw()
@@ -174,13 +176,14 @@ class Overlay:
 
     def press(self, e):
         self.anchor = None
-        if e.y < self.px(36) and e.x > self.px(277):
+        in_header = e.y < self.px(self.COMPACT_HEIGHT if self.compact else 36)
+        if in_header and e.x > self.px(277):
             self.root.destroy()
-        elif e.y < self.px(36) and e.x > self.px(235):
+        elif in_header and e.x > self.px(235):
             self.next = 0
-        elif e.y < self.px(36) and e.x > self.px(196):
+        elif in_header and e.x > self.px(196):
             self.compact = not self.compact
-            self.height = self.px(36 if self.compact else 222)
+            self.height = self.px(self.COMPACT_HEIGHT if self.compact else 222)
             self.cv.configure(height=self.height)
             self.position()
             self.draw()
@@ -271,11 +274,36 @@ class Overlay:
             cv.create_text(p(x),p(y),text=s,fill=color,anchor="e" if right else "w",
                            font=("Microsoft JhengHei UI",-p(size),"bold" if size>=15 else "normal"))
 
-        label(207,18,"＋" if self.compact else "−",19,green)
+        def compact_progress(top, quota, remaining_time):
+            size = p(5)
+            y = 0 if top else self.height - size
+            def strip(left, right, color):
+                cv.create_rectangle(left, y, right, y+size, fill=color, outline="")
+            strip(0, self.width, "#304052")
+            if quota:
+                strip(0, round(self.width*quota), green)
+            if remaining_time is not None:
+                left = round(self.width*remaining_time - size/2)
+                left = max(0, min(self.width-size, left))
+                strip(left, left+size, "white")
+
+        def progress(y, quota, remaining_time):
+            cy = p(y)
+            for fraction, color in ((1, "#304052"), (quota, green)):
+                if fraction:
+                    cv.create_line(p(18), cy, p(18 + 274*fraction), cy,
+                                   fill=color, width=p(6), capstyle="round")
+            if remaining_time is not None:
+                cx, r = p(18 + 274*remaining_time), p(5)
+                cv.create_oval(cx-r, cy-r, cx+r, cy+r,
+                               fill="white", outline="#111923", width=p(1))
+
+        center = self.COMPACT_HEIGHT // 2 if self.compact else 18
+        label(207,center,"＋" if self.compact else "−",19,green)
         if not self.compact:
             label(15,19,"CODEX   /   剩餘額度",15)
-        label(246,18,"↻",20,green)
-        label(284,18,"×",19)
+        label(246,center,"↻",20,green)
+        label(284,center,"×",19)
         for i,row in enumerate(self.rows):
             y = 53+80*i
             name,num,date,delta,quota_left,time_left = describe(row,time.time()) if row else (
@@ -285,20 +313,13 @@ class Overlay:
                 short = name.replace(" ", "")
                 if len(short) > 3:
                     short = ("短期", "長期")[i]
-                label(x,18,short,12,dim)
-                label(x+88,18,num,16,green,True)
+                label(x,center,short,12,dim)
+                label(x+88,center,num,16,green,True)
+                compact_progress(i == 0, quota_left, time_left)
                 continue
             label(15,y,name,15)
             label(295,y,num,21,green,True)
-            for length,color in [(1,"#304052"),(quota_left,green)]:
-                if length:
-                    cv.create_line(p(18),p(y+21),p(18+274*length),p(y+21),
-                                   fill=color,width=p(6),capstyle="round")
-            if time_left is not None:
-                cx, cy = p(18+274*time_left), p(y+21)
-                radius = p(5)
-                cv.create_oval(cx-radius, cy-radius, cx+radius, cy+radius,
-                               fill="white", outline="#111923", width=p(1))
+            progress(y+21, quota_left, time_left)
             label(15,y+41,"重設 "+date,12,dim)
             label(295,y+41,"剩 "+delta,13,"#c8deff",True)
         if self.compact:

@@ -1,16 +1,24 @@
 # Codex Usage Monitor
 
-[繁體中文](README.zh-TW.md) · Windows 10/11 · Python 3.10+ · MIT
+[繁體中文](README.zh-TW.md) · Windows 10/11 · Python 3.10+ for source builds · MIT
 
 See how much Codex quota you have left and how long until it resets. This unofficial Windows overlay follows the **Codex** and **ChatGPT** desktop apps. The interface is in Traditional Chinese.
 
+[**Download for Windows x64**](https://github.com/turtursaregood/codex-usage-monitor/releases/latest/download/CodexUsageMonitor.exe) · No Python required. The EXE is unsigned.
+
 <img src="assets/preview.png" width="310" alt="Demo showing 76% left in a five-hour window and 36% left in a seven-day window">
 
-<img src="assets/compact.png" width="310" alt="Compact mode with both percentages on one line">
+<img src="assets/compact.png" width="310" alt="Compact mode with the five-hour bar above and the seven-day bar below">
+
+In compact mode, the top bar matches the left percentage and the bottom bar matches the right. Each white square marks the fraction of time left before reset.
 
 The **mint bar** shows remaining quota. The **white dot** shows the fraction of the current window left before reset. Both run from 0% on the left to 100% on the right. In the first row above, 76% of the quota remains with about 58% of the time left.
 
 ## Try it offline
+
+Run `.\CodexUsageMonitor.exe --demo` in PowerShell from the download folder.
+
+### Run from source
 
 Download and extract the ZIP, then open PowerShell in the folder containing `monitor.pyw`. Install Python for Windows with Tcl/Tk if needed. No pip packages are required.
 
@@ -23,7 +31,7 @@ Demo mode uses sample values and stays visible across apps. Click **×** to exit
 ## Show live usage
 
 1. Install and sign in to Codex on Windows. Live mode needs a compatible `codex.exe` with app-server support.
-2. Double-click `monitor.pyw` or run `python monitor.pyw`.
+2. Double-click `CodexUsageMonitor.exe`, or run `python monitor.pyw` from source.
 3. Bring the Codex or ChatGPT desktop window to the foreground. The overlay appears near the upper right and hides when you switch away. A browser tab or terminal alone will not trigger it.
 
 | Control | Action |

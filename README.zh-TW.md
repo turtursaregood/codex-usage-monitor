@@ -1,16 +1,24 @@
 # Codex Usage Monitor
 
-[English](README.md) · Windows 10/11 · Python 3.10+ · MIT
+[English](README.md) · Windows 10/11 · 從原始碼執行需 Python 3.10+ · MIT
 
 在 Codex 或 ChatGPT 桌面版旁查看 Codex 的剩餘額度與重設時間。這是社群開發的非官方 Windows 浮窗，介面使用繁體中文。
 
+[**下載 Windows x64 執行檔**](https://github.com/turtursaregood/codex-usage-monitor/releases/latest/download/CodexUsageMonitor.exe) · 免安裝 Python，執行檔未經數位簽章。
+
 <img src="assets/preview.png" width="310" alt="示範資料，5 小時額度剩 76%，7 天額度剩 36%">
 
-<img src="assets/compact.png" width="310" alt="縮成一行後仍可看到兩個百分比">
+<img src="assets/compact.png" width="310" alt="縮小模式，上方為 5 小時額度，下方為 7 天額度">
+
+縮小時，上緣進度條對應左側週期，下緣對應右側週期。白色色塊表示本週期剩餘時間的比例。
 
 **青色橫條**代表剩餘額度，**白點**代表週期剩餘時間。兩者都是左端 0%、右端 100%。以上圖第一列為例，5 小時內還有 2 小時 55 分鐘，約占整個週期的 58%，額度則還有 76%。
 
 ## 離線試用
+
+在下載資料夾開啟 PowerShell，執行 `.\CodexUsageMonitor.exe --demo`。
+
+### 從原始碼執行
 
 下載 ZIP 並解壓縮，在有 `monitor.pyw` 的資料夾開啟 PowerShell。請先安裝含 Tcl/Tk 的 Windows 版 Python，不需要額外安裝套件。
 
@@ -23,7 +31,7 @@ python monitor.pyw --demo
 ## 查看實際額度
 
 1. 在 Windows 安裝並登入 Codex。需要支援 app-server 的相容版本 `codex.exe`。
-2. 雙擊 `monitor.pyw`，或執行 `python monitor.pyw`。
+2. 雙擊 `CodexUsageMonitor.exe`，或從原始碼執行 `python monitor.pyw`。
 3. 切回 Codex 或 ChatGPT 桌面版，浮窗會出現在右上方附近。切換到其他程式時會自動隱藏。只開網頁版或終端機時不會顯示。
 
 | 操作 | 功能 |

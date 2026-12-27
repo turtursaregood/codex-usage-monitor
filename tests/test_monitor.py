@@ -64,9 +64,19 @@ class UsageTests(unittest.TestCase):
         for compact in (True, False):
             canvas.event_generate("<Button-1>", x=px(216), y=px(18))
             root.update_idletasks()
-            self.assertEqual(root.winfo_height(), px(36 if compact else 222))
-            self.assertEqual(sum(canvas.type(i) == "oval" for i in canvas.find_all()),
-                             0 if compact else 2)
+            self.assertEqual(root.winfo_height(), px(44 if compact else 222))
+            dots = [i for i in canvas.find_all() if canvas.type(i) == "oval"]
+            self.assertEqual(len(dots), 0 if compact else 2)
+            if compact:
+                bars = [canvas.coords(i) for i in canvas.find_all() if canvas.type(i) == "rectangle"]
+                self.assertEqual(len(bars), 6)
+                width, size = px(310), px(5)
+                for i, quota in enumerate((0.76, 0.36)):
+                    y = 0 if i == 0 else px(44)-size
+                    track, fill, marker = bars[3*i:3*i+3]
+                    self.assertEqual(track, [0, y, width, y+size])
+                    self.assertEqual(fill, [0, y, round(width*quota), y+size])
+                    self.assertEqual(marker, [marker[0], y, marker[0]+size, y+size])
             labels = [canvas.itemcget(i, "text") for i in canvas.find_all()
                       if canvas.type(i) == "text"]
             self.assertTrue({"76%", "36%"}.issubset(labels))
@@ -74,3 +84,21 @@ class UsageTests(unittest.TestCase):
             canvas.event_generate("<B1-Motion>", x=15, y=15, rootx=90, rooty=80)
             root.update_idletasks()
             self.assertEqual((root.winfo_x(), root.winfo_y()), (80, 70))
+
+    def test_compact_missing_reset_and_empty_quota(self):
+        overlay = monitor["Overlay"]()
+        self.addCleanup(overlay.root.destroy)
+        canvas, px = overlay.cv, overlay.px
+        overlay.root.attributes("-alpha", 0)
+        overlay.root.update()
+        canvas.event_generate("<Button-1>", x=px(216), y=px(18))
+        overlay.rows[0] = {"usedPercent": 100, "windowDurationMins": 300}
+        for reset, x in ((1, 0), (3600, px(310)-px(5))):
+            overlay.rows[1] = dict(usedPercent=50, windowDurationMins=60, resetsAt=reset)
+            with patch("time.time", return_value=0):
+                overlay.draw()
+            bars = [i for i in canvas.find_all() if canvas.type(i) == "rectangle"]
+            self.assertEqual(len(bars), 4)
+            self.assertEqual(canvas.itemcget(bars[-1], "fill"), "white")
+            self.assertEqual(canvas.coords(bars[-1]),
+                             [x, px(44)-px(5), x+px(5), px(44)])
